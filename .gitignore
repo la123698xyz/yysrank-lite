@@ -1,0 +1,15 @@
+# 派生产物：由 scripts/build-agg.mjs 从 battles-compact.json 重建
+data/agg.json
+
+# 运行时 / 临时
+node_modules/
+*.log
+shots/
+tmp-test/
+data/my-battles-test.json
+
+# 系统
+Thumbs.db
+.DS_Store
+# 个人战报：含本人与对手昵称，不公开
+data/my-battles.json
