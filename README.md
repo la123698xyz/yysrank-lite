@@ -127,19 +127,40 @@ node scripts/verify.mjs
 | GET | `/api/souls?mode&band&shishen=` | 御魂胜率 |
 | GET | `/api/my?view=overview\|teams\|shishen\|ban\|list` | 个人战报 |
 
-## 个人战报（可选）
+## 个人战报
 
-与全服数据是两条独立数据线。需要自己的账号：
+`data/my-battles.json` —— **104 场**本人对局（2026-10-23 ~ 11-24），61.5% 胜率。
 
-1. 手机开「无线调试」，`adb connect <IP>:<端口>`
-2. 大神 App 打开「我的 → 斗技战报」，停在列表页
-3. `node scripts/grab-my.mjs`
+**已脱敏**：删除了本人与全部对手的昵称、区服、role_id，只保留对局内容
+（双方阵容、双方 Ban、分数、时长、回合、双方御魂）。
 
-原理：通过 CDP 直读 WebView 里的 Vue 组件数据。
-列表页有我方阵容与胜负，**对方阵容只在详情页**，所以逐条点进详情再返回。
+格式：
 
-⚠️ 个人战报的 `battle_result === "1"` 才是「我赢了」，已与页面「勝/敗」图标逐条校验。
-不要写成 `br === camp`，那是错的。
+```
+{t: unix秒, day, score, star, win, dur, round, yys, team[5], opp[5],
+ ban, oppBan, oppScore, oppYys, mySouls, oppSouls}
+```
+
+### 重新抓取（需要自己的账号）
+
+1. 手机开无线调试或插 USB，`adb connect` / 确认 `adb devices`
+2. 大神 App 打开「我的 → 斗技战报」，**手动停在列表页**
+3. 调用斗技助手的接口：
+
+```bash
+curl -X POST -H "content-type: application/json" \
+     -d '{"role_id":"","days":0,"auto":false}' \
+     http://127.0.0.1:8765/api/mb/grab
+```
+
+然后 `node scripts/export-my.mjs` 导出脱敏版。
+
+> 注意：`auto:false` 很关键。改成 `auto:true` 会让工具自动导航，
+> 而它的自动导航在真机场景会把 adb 转发指向空的 `chrome_devtools_remote`，导致 timed out。
+
+⚠️ 若改用 CDP 自己解析（`scripts/grab-my.mjs`），注意：
+`battle_result === "1"` 才是「我赢了」，已与页面「勝/敗」图标逐条校验。
+**不要写成 `br === camp`，那是错的。**
 
 ## 声明
 
